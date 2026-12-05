@@ -1,4 +1,4 @@
-import { Check, House, Send, Star } from 'lucide-react'
+import { Check, House, MessageSquareText, Send, Star } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { ActionBar } from '../components/ActionBar'
 import { Button } from '../components/Button'
@@ -103,18 +103,35 @@ export function FeedbackScreen() {
         ))}
       </div>
 
-      <label htmlFor="mejoras" className="mt-4 font-display text-[1.3rem] font-bold text-brand">
-        ¿Qué mejorarías? <span className="font-sans text-[0.95rem] font-medium text-ink-soft">(opcional)</span>
-      </label>
-      <textarea
-        id="mejoras"
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
-        maxLength={300}
-        rows={2}
-        placeholder="Escribe aquí tu sugerencia…"
-        className="mt-2 w-full resize-none rounded-[1.4rem] border-2 border-line bg-white px-5 py-3 text-[1.1rem] text-ink placeholder:text-ink-soft/80 focus:border-brand kiosk:min-h-0 kiosk:flex-1"
-      />
+      {/* Pedido del cliente: una pregunta destacada para compartir sugerencias */}
+      <div className="mt-4 flex flex-col rounded-[1.6rem] border-2 border-leaf/60 bg-mint-soft p-4 kiosk:min-h-0 kiosk:flex-1 kiosk:p-5">
+        <div className="flex items-start gap-4">
+          <span aria-hidden className="hidden size-12 shrink-0 place-items-center rounded-2xl bg-mint text-brand sm:grid">
+            <MessageSquareText className="size-7" />
+          </span>
+          <div>
+            <label htmlFor="sugerencias" className="block font-display text-[1.45rem] leading-tight font-extrabold text-brand kiosk:text-[1.6rem]">
+              ¿Tienes alguna sugerencia para nosotros?
+            </label>
+            <p id="sugerencias-ayuda" className="mt-0.5 text-[1rem] text-ink-soft">
+              Cuéntanos qué mejorarías o qué platos te gustaría encontrar. Es opcional.
+            </p>
+          </div>
+        </div>
+        <textarea
+          id="sugerencias"
+          aria-describedby="sugerencias-ayuda"
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          maxLength={300}
+          rows={3}
+          placeholder="Escribe aquí tu sugerencia…"
+          className="mt-3 w-full resize-none rounded-[1.2rem] border-2 border-line bg-white px-5 py-3 text-[1.1rem] text-ink placeholder:text-ink-soft/80 focus:border-brand kiosk:min-h-[3.5rem] kiosk:flex-1"
+        />
+        <p aria-hidden className="mt-1.5 self-end text-[0.85rem] font-semibold text-ink-soft">
+          {comment.length}/300
+        </p>
+      </div>
 
       <Notice className="mt-3 self-start">{notices.feedback}. No pedimos nombre, correo ni teléfono.</Notice>
 

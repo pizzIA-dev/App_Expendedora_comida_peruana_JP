@@ -51,7 +51,8 @@ Fuente: `Primera iteración.docx` + capturas de conversación con el cliente.
 | Orden del menú | Pedido del usuario (2026-11-25): sugeridos primero, resto alfabético, agotados al final (según el stock de la sesión) |
 | Calentamiento | 2026-11-24 se descartó; **2026-11-25 se retoma** por pedido del usuario: elección antes del pago (etapa «Confirmar», el indicador sigue con 4 etapas) y pantalla «Calentando tu pedido» tras el pago solo si se eligió calentar. Sin «Ten en cuenta» |
 | Envase | Sección «Presentación y conservación» en el detalle |
-| Entradas | Se quitan papa a la huancaína y causa limeña: el cliente no pidió entradas |
+| Entradas | 2026-11-24: se quitan papa a la huancaína y causa limeña. **2026-12-04**: el cliente pide papa rellena; el menú pasa a tener pestañas «Platos de fondo» / «Entradas» (`category` en `dishes.json`). La entrada cuenta para el máximo de 5 por pedido y usa las mismas salsas. Precio provisional S/ 7.00, stock 6 |
+| Sugerencias | 2026-12-04: el cliente pide una pregunta para compartir sugerencias en la pantalla final; el campo «¿Qué mejorarías?» de la evaluación se convierte en un recuadro destacado «¿Tienes alguna sugerencia para nosotros?» (opcional, 300 caracteres, no se guarda) |
 | Categorías y buscador de la imagen | No se implementan; el cliente pidió mantener el aspecto de la primera versión |
 | V1 accesible | Rama `v1` congelada; Vercel no generó despliegue para la rama (mismo commit que producción). La copia accesible es la URL inmutable del despliegue de `1d38525` (`…-opjd8z4a6-pizz-ia.vercel.app`), que exige desactivar *Vercel Authentication* |
 

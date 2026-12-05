@@ -40,7 +40,10 @@ npm run build      # typecheck + build de producción en dist/
   se pueden marcar **varias salsas, sin repetir ninguna**, o ninguna. Las salsas son las mismas para
   todos los platos (`src/data/sauces.ts`): ají amarillo, crema de rocoto, mayonesa y ketchup. Cada combinación plato + salsas es una línea del pedido.
 - Agotado (stock 0): etiqueta «Agotado», selección bloqueada, foto **a color** (sin gris).
-- Orden del menú (`catalogOrder`): sugeridos primero, luego alfabético y los agotados al final.
+- Menú en dos pestañas, «Platos de fondo» y «Entradas» (`category` en `dishes.json`, sin valor = fondo;
+  sección vista en `state.catalogSection`). Las entradas cuentan para el máximo de 5 por pedido.
+- Orden dentro de cada pestaña (`catalogOrder`): sugeridos primero, luego alfabético y los agotados al final.
+- Evaluación final: recuadro destacado «¿Tienes alguna sugerencia para nosotros?» (pedido del cliente).
 - **Calentamiento** (retomado el 2026-11-25): pantalla «¿Cómo deseas recibir tu comida?»
   (`HeatingScreen`) entre el resumen y el pago, dentro de la etapa «Confirmar»; elección obligatoria
   (calentar / sin calentar). Tras el pago, solo si eligió calentar, `WarmingScreen` con barra de avance

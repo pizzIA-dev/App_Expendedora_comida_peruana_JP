@@ -6,7 +6,7 @@ import { Button } from '../components/Button'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { QuantityControl } from '../components/QuantityControl'
 import { ScreenTitle } from '../components/ScreenTitle'
-import { dishes, formatSoles } from '../data/catalog'
+import { categoryOf, dishes, formatSoles, sections } from '../data/catalog'
 import { useOrder } from '../features/order/OrderContext'
 import { limits } from '../config/brand'
 import { catalogOrder, orderCount, orderTotalCents, quantityOf, stockOf } from '../features/order/orderSelectors'
@@ -18,6 +18,11 @@ export function CatalogScreen() {
   const { addDish, isBlocked, ui: addDishUi } = useAddDish()
   const count = orderCount(state.items)
   const total = orderTotalCents(state.items)
+  const section = state.catalogSection
+  const visible = catalogOrder(
+    dishes.filter((d) => categoryOf(d) === section),
+    state.stock,
+  )
 
   const goHome = () => {
     // Solo se pide confirmación si hay un pedido que se descartaría
@@ -34,14 +39,48 @@ export function CatalogScreen() {
             Elige tu <span className="underline-accent">plato</span>
           </>
         }
-        subtitle="Agrega uno o varios platos. Desliza para ver más."
+        subtitle="Agrega uno o varios platos."
+        aside={
+          <div role="tablist" aria-label="Secciones del menú" className="flex gap-1.5 rounded-full border border-line bg-white p-1.5">
+            {sections.map((s) => {
+              const selected = s.id === section
+              const n = dishes.filter((d) => categoryOf(d) === s.id).length
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${s.id}`}
+                  aria-selected={selected}
+                  aria-controls="catalog-list"
+                  onClick={() => dispatch({ type: 'SHOW_SECTION', section: s.id })}
+                  className={`flex min-h-[max(3rem,48px)] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 font-display sm:flex-none sm:px-5 text-[1.1rem] font-bold transition kiosk:text-[1.2rem] ${
+                    selected ? 'bg-brand text-white shadow-cta' : 'text-brand hover:bg-mint-soft'
+                  }`}
+                >
+                  {s.label}
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[0.85rem] ${selected ? 'bg-white/20' : 'bg-mint'}`}
+                  >
+                    {n}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        }
       />
 
       {/* En kiosco la grilla desplaza en vertical. Cada fila mide el alto visible menos un poco,
           así la tarjeta entera (con sus botones) siempre cabe y la fila siguiente asoma para que
           se note que hay más platos. El padding evita recortar el anillo de selección. */}
-      <ul className="catalog-scroll mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 kiosk:-mx-2 kiosk:min-h-0 kiosk:flex-1 kiosk:auto-rows-[minmax(calc(100%_-_1.75rem),auto)] kiosk:grid-cols-5 kiosk:gap-4 kiosk:overflow-y-auto kiosk:overscroll-contain kiosk:px-2 kiosk:pt-1 kiosk:pb-3">
-        {catalogOrder(dishes, state.stock).map((dish) => {
+      <ul
+        id="catalog-list"
+        role="tabpanel"
+        aria-labelledby={`tab-${section}`}
+        className="catalog-scroll mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 kiosk:-mx-2 kiosk:min-h-0 kiosk:flex-1 kiosk:auto-rows-[minmax(calc(100%_-_1.75rem),auto)] kiosk:grid-cols-5 kiosk:gap-4 kiosk:overflow-y-auto kiosk:overscroll-contain kiosk:px-2 kiosk:pt-1 kiosk:pb-3"
+      >
+        {visible.map((dish) => {
           const quantity = quantityOf(state.items, dish.id)
           const inOrder = quantity > 0
           const stock = stockOf(state.stock, dish.id)

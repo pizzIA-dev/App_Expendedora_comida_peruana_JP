@@ -311,5 +311,36 @@
     "preparation": "Hoy, 7:30 a. m.",
     "storage": "Refrigerado entre 4 °C y 8 °C",
     "contentStatus": "provisional"
+  },
+  {
+    "id": "papa-rellena",
+    "name": "Papa rellena",
+    "category": "entrada",
+    "shortDescription": "Papa frita rellena de carne picada, con salsa criolla.",
+    "description": "Masa de papa amarilla rellena de carne picada, cebolla, huevo, aceituna y pasas, frita hasta dorar y servida con salsa criolla.",
+    "image": "/images/papa-rellena.jpg",
+    "imageAlt": "Papa rellena cortada que muestra su relleno de carne",
+    "priceCents": 700,
+    "stock": 6,
+    "isNew": true,
+    "portion": "Una unidad (entrada)",
+    "ingredients": [
+      "Papa amarilla",
+      "carne de res picada",
+      "cebolla",
+      "huevo",
+      "aceituna",
+      "pasas",
+      "ají panca",
+      "comino",
+      "harina de trigo"
+    ],
+    "allergens": [
+      "Contiene huevo y gluten (harina)",
+      "Pendiente de revisión"
+    ],
+    "preparation": "Hoy, 7:30 a. m.",
+    "storage": "Refrigerado entre 4 °C y 8 °C",
+    "contentStatus": "provisional"
   }
 ]

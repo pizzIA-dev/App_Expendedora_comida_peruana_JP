@@ -1,10 +1,12 @@
 import { dishes, findDish } from '../../data/catalog'
 import { normalizeSauceIds } from '../../data/sauces'
-import type { HeatingChoice, OrderItem, PaymentMethod, PaymentStatus, Screen } from '../../types'
+import type { DishCategory, HeatingChoice, OrderItem, PaymentMethod, PaymentStatus, Screen } from '../../types'
 import { addBlockReason, lineIdOf, type StockMap } from './orderSelectors'
 
 export interface OrderState {
   screen: Screen
+  /** Sección del menú que se está viendo (se conserva al volver del detalle) */
+  catalogSection: DishCategory
   /** Plato cuyo detalle se está consultando */
   viewingDishId: string | null
   /** Platos del pedido, en el orden en que se agregaron */
@@ -26,6 +28,7 @@ export const initialStock: StockMap = Object.fromEntries(dishes.map((d) => [d.id
 
 export const initialState: OrderState = {
   screen: 'welcome',
+  catalogSection: 'fondo',
   viewingDishId: null,
   items: [],
   heating: null,
@@ -38,6 +41,7 @@ export const initialState: OrderState = {
 
 export type OrderAction =
   | { type: 'START' }
+  | { type: 'SHOW_SECTION'; section: DishCategory }
   | { type: 'VIEW_DISH'; dishId: string }
   | { type: 'BACK_TO_CATALOG' }
   /** Agrega una unidad del plato con las salsas elegidas ([] = sin acompañamiento) */
@@ -85,6 +89,10 @@ export function orderReducer(state: OrderState, action: OrderAction): OrderState
   switch (action.type) {
     case 'START':
       return { ...initialState, stock: state.stock, screen: 'catalog' }
+
+    case 'SHOW_SECTION':
+      if (state.screen !== 'catalog') return state
+      return { ...state, catalogSection: action.section }
 
     case 'VIEW_DISH':
       if (state.screen !== 'catalog' || !findDish(action.dishId)) return state

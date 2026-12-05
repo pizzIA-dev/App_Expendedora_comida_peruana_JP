@@ -54,7 +54,7 @@ export function ScreenTitle({
           {subtitle}
         </p>
       )}
-      {aside && <div className="kiosk:ml-auto">{aside}</div>}
+      {aside && <div className="w-full sm:w-auto kiosk:ml-auto">{aside}</div>}
     </div>
   )
 }

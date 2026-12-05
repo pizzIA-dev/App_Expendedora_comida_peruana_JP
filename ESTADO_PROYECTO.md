@@ -12,9 +12,14 @@
   (Bricolage Grotesque + DM Sans vía `@fontsource-variable`).
 - Nueve pantallas: bienvenida, catálogo, detalle, resumen, calentamiento (elección), pago simulado,
   calentando (solo si eligió calentar), entrega simulada, evaluación.
-- Catálogo de 11 platos en `src/data/dishes.json`: 5 del Word, 3 de ejemplo (tacu tacu, carapulcra,
-  olluquito) y 3 pedidos por el cliente (arroz chaufa, pollo a la plancha, tallarines verdes).
-  Cada plato tiene `stock` (0 = agotado: tallarines rojos y olluquito).
+- Catálogo de 12 productos en `src/data/dishes.json`, en dos pestañas:
+  - **Platos de fondo (11)**: 5 del Word, 3 de ejemplo (tacu tacu, carapulcra, olluquito) y 3 pedidos
+    por el cliente (arroz chaufa, pollo a la plancha, tallarines verdes).
+  - **Entradas (1)**: papa rellena (pedido del cliente, 2026-12-04; S/ 7.00 y stock 6 provisionales;
+    foto de Wikimedia Commons). La pestaña elegida se conserva al volver del detalle.
+  Cada producto tiene `stock` (0 = agotado: tallarines rojos y olluquito).
+- Evaluación: la pregunta de sugerencias va en un recuadro destacado («¿Tienes alguna sugerencia para
+  nosotros?», opcional, no se guarda). Verificado con pestañas y evaluación en 1920×1080, 1366×768 y 390×844.
 - Salsas y cremas: ventana «¿Deseas agregar una salsa o crema?» al agregar un plato, con fotos reales;
   se pueden marcar varias sin repetir (ají amarillo, crema de rocoto, mayonesa, ketchup) o ninguna; sin costo;
   iguales para todos los platos. Cada plato + combinación de salsas es una línea del pedido.

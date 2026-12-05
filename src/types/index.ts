@@ -1,6 +1,11 @@
+/** Sección del menú: platos de fondo o entradas */
+export type DishCategory = 'fondo' | 'entrada'
+
 export interface Dish {
   id: string
   name: string
+  /** Sección del menú; sin valor = plato de fondo */
+  category?: DishCategory
   /** Texto corto para la tarjeta del catálogo */
   shortDescription: string
   description: string
