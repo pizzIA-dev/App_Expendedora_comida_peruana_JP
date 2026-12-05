@@ -5,7 +5,7 @@ import { Button } from '../components/Button'
 import { Sparks } from '../components/ScreenTitle'
 import { timings } from '../config/brand'
 import { useOrder } from '../features/order/OrderContext'
-import { orderCount, orderLines, pluralPlatos } from '../features/order/orderSelectors'
+import { orderCount, orderLines, orderCountLabel } from '../features/order/orderSelectors'
 
 export function DeliveryScreen() {
   const { state, dispatch } = useOrder()
@@ -46,7 +46,7 @@ export function DeliveryScreen() {
                   <div className="absolute inset-x-[14%] top-[16%] bottom-[10%] animate-pop overflow-hidden rounded-[1.2rem] border-4 border-white/85 shadow-2xl">
                     <img src={dish.image} alt={`Tu pedido en el compartimento (ilustración)`} className="size-full object-cover" />
                     <p className="absolute inset-x-0 bottom-0 bg-brand/95 py-1.5 text-center font-display text-[1rem] font-bold text-white">
-                      {count === 1 ? dish.name : pluralPlatos(count)}
+                      {count === 1 ? dish.name : orderCountLabel(state.items)}
                     </p>
                   </div>
                 </>
@@ -97,8 +97,12 @@ export function DeliveryScreen() {
             {lines.map((line) => (
               <li key={line.lineId} className="rounded-full bg-mint px-4 py-1.5 text-[1.05rem] font-semibold text-brand">
                 {line.quantity} × {line.dish.name}
-                {line.sauces.length > 0 && (
-                  <span className="font-normal text-ink-soft"> · {line.sauces.map((s) => s.name).join(', ')}</span>
+                {line.forDish ? (
+                  <span className="font-normal text-ink-soft"> · de {line.forDish.name}</span>
+                ) : (
+                  line.sauces.length > 0 && (
+                    <span className="font-normal text-ink-soft"> · {line.sauces.map((s) => s.name).join(', ')}</span>
+                  )
                 )}
               </li>
             ))}

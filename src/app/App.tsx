@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { EntradaOffer } from '../components/EntradaOffer'
 import { Header } from '../components/Header'
 import { Stepper } from '../components/Stepper'
 import { useOrder } from '../features/order/OrderContext'
@@ -59,6 +60,7 @@ export function App() {
       <main key={screen} className="flex min-h-0 flex-1 animate-screen-in flex-col px-4 kiosk:px-8">
         <ScreenComponent />
       </main>
+      <EntradaOffer />
     </div>
   )
 }

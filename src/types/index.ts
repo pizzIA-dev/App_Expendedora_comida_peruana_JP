@@ -46,6 +46,8 @@ export interface OrderItem {
   /** Salsas elegidas, sin repetir y en el orden del catálogo de salsas; vacío = sin acompañamiento */
   sauceIds: string[]
   quantity: number
+  /** Solo entradas: línea del plato de fondo al que acompaña (una entrada por unidad de ese plato) */
+  forLineId?: string
 }
 
 export type Screen =

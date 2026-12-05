@@ -5,14 +5,13 @@ import { Button } from '../components/Button'
 import { Sparks } from '../components/ScreenTitle'
 import { timings } from '../config/brand'
 import { useOrder } from '../features/order/OrderContext'
-import { orderCount, orderLines, pluralPlatos } from '../features/order/orderSelectors'
+import { orderLines, orderCountLabel } from '../features/order/orderSelectors'
 import { Steam } from './HeatingScreen'
 
 /** Solo aparece tras el pago si el cliente eligió «Calentamiento rápido» */
 export function WarmingScreen() {
   const { state, dispatch } = useOrder()
   const lines = orderLines(state.items)
-  const count = orderCount(state.items)
   const dish = lines[0]?.dish
   const [progress, setProgress] = useState(0)
 
@@ -126,7 +125,7 @@ export function WarmingScreen() {
           </div>
 
           <p className="text-[1rem] font-semibold text-ink-soft">
-            Pedido {state.orderCode} · {pluralPlatos(count)}
+            Pedido {state.orderCode} · {orderCountLabel(state.items)}
           </p>
         </div>
       </div>

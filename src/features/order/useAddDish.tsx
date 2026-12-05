@@ -3,7 +3,7 @@ import { SaucePicker } from '../../components/SaucePicker'
 import { Toast } from '../../components/Toast'
 import type { Dish } from '../../types'
 import { useOrder } from './OrderContext'
-import { addBlockReason, blockMessages } from './orderSelectors'
+import { addBlockReason, blockMessages, isEntrada, lineBlockReason, type AddBlock } from './orderSelectors'
 
 /**
  * Flujo para agregar platos, compartido por menú, detalle y resumen:
@@ -23,19 +23,21 @@ export function useAddDish() {
   }, [toast])
 
   /** Devuelve true si se puede agregar; si no, muestra el motivo */
-  const check = (dishId: string): boolean => {
-    const reason = addBlockReason(state.items, state.stock, dishId)
+  const report = (reason: AddBlock | null): boolean => {
     if (reason) setToast({ id: Date.now(), text: blockMessages[reason] })
     return reason === null
   }
 
   const addDish = (dish: Dish) => {
-    if (check(dish.id)) setPickFor(dish)
+    if (!report(addBlockReason(state.items, state.stock, dish.id))) return
+    // Las entradas no llevan salsa: se agregan directo al primer plato de fondo sin entrada
+    if (isEntrada(dish.id)) dispatch({ type: 'ADD_ITEM', dishId: dish.id, sauceIds: [] })
+    else setPickFor(dish)
   }
 
   /** «+» de una línea del resumen: misma salsa, sin volver a preguntar */
-  const incrementLine = (lineId: string, dishId: string) => {
-    if (check(dishId)) dispatch({ type: 'INCREMENT_LINE', lineId })
+  const incrementLine = (lineId: string) => {
+    if (report(lineBlockReason(state.items, state.stock, lineId))) dispatch({ type: 'INCREMENT_LINE', lineId })
   }
 
   const ui = (
@@ -56,6 +58,7 @@ export function useAddDish() {
     addDish,
     incrementLine,
     isBlocked: (dishId: string) => addBlockReason(state.items, state.stock, dishId) !== null,
+    isLineBlocked: (lineId: string) => lineBlockReason(state.items, state.stock, lineId) !== null,
     ui,
   }
 }

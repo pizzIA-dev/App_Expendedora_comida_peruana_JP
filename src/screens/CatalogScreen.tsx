@@ -6,10 +6,10 @@ import { Button } from '../components/Button'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { QuantityControl } from '../components/QuantityControl'
 import { ScreenTitle } from '../components/ScreenTitle'
-import { categoryOf, dishes, formatSoles, sections } from '../data/catalog'
+import { categoryOf, dishes, formatSoles, priceLabel, sections } from '../data/catalog'
 import { useOrder } from '../features/order/OrderContext'
 import { limits } from '../config/brand'
-import { catalogOrder, orderCount, orderTotalCents, quantityOf, stockOf } from '../features/order/orderSelectors'
+import { catalogOrder, entradaCount, mainCount, orderCount, orderTotalCents, quantityOf, stockOf } from '../features/order/orderSelectors'
 import { useAddDish } from '../features/order/useAddDish'
 
 export function CatalogScreen() {
@@ -18,6 +18,9 @@ export function CatalogScreen() {
   const { addDish, isBlocked, ui: addDishUi } = useAddDish()
   const count = orderCount(state.items)
   const total = orderTotalCents(state.items)
+  // El máximo por pedido cuenta solo platos de fondo; las entradas son un regalo aparte
+  const mains = mainCount(state.items)
+  const entradas = entradaCount(state.items)
   const section = state.catalogSection
   const visible = catalogOrder(
     dishes.filter((d) => categoryOf(d) === section),
@@ -122,7 +125,7 @@ export function CatalogScreen() {
                 <div className="flex flex-col items-start gap-1">
                   <h2 className="text-[1.2rem] font-bold text-brand kiosk:text-[1.35rem]">{dish.name}</h2>
                   <span className="rounded-full bg-mint px-3 py-0.5 font-display text-[1.15rem] font-extrabold text-brand">
-                    {formatSoles(dish.priceCents)}
+                    {categoryOf(dish) === 'entrada' ? 'Gratis con tu plato' : priceLabel(dish.priceCents)}
                   </span>
                 </div>
                 <p className="hidden text-[0.92rem] leading-snug text-ink-soft sm:line-clamp-2 kiosk:min-h-[2.5em]">
@@ -181,7 +184,7 @@ export function CatalogScreen() {
             <span className="flex flex-col items-start leading-tight">
               Ver mi pedido
               <span className="text-[0.95rem] font-semibold opacity-90">
-                {count} de {limits.maxPerOrder} platos · {formatSoles(total)}
+                {mains} de {limits.maxPerOrder} platos · {formatSoles(total)}
               </span>
             </span>
             <ChevronRight aria-hidden className="ml-auto size-7" strokeWidth={3} />
@@ -200,9 +203,17 @@ export function CatalogScreen() {
           // En móvil, con pedido, la barra fija de arriba ya ofrece «Ver mi pedido»
           <div className={count > 0 ? 'hidden kiosk:contents' : 'contents'}>
             <p id="order-hint" aria-live="polite" className="text-[1.05rem] font-semibold text-ink-soft kiosk:whitespace-nowrap">
-              {count > 0 ? (
+              {section === 'entrada' ? (
+                mains > 0 ? (
+                  <>
+                    Entradas gratis: <strong className="text-brand">{entradas} de {mains}</strong> · una por plato de fondo
+                  </>
+                ) : (
+                  'Gratis: una entrada por cada plato de fondo.'
+                )
+              ) : count > 0 ? (
                 <>
-                  Tu pedido: <strong className="text-brand">{count} de {limits.maxPerOrder} platos</strong> ·{' '}
+                  Tu pedido: <strong className="text-brand">{mains} de {limits.maxPerOrder} platos</strong> ·{' '}
                   <strong className="text-brand">{formatSoles(total)}</strong>
                 </>
               ) : (

@@ -36,12 +36,24 @@ npm run build      # typecheck + build de producción en dist/
 - Pedido con **varios platos y cantidades**: máximo **5 platos por pedido en total**
   (`limits.maxPerOrder`) y, por plato, como máximo su **stock** (`stock` en `dishes.json`).
   Mensajes: «Has alcanzado la cantidad disponible de este plato» / máximo por pedido.
-- Al agregar un plato se abre la ventana «¿Deseas agregar una salsa o crema?» (`SaucePicker`):
+- Al agregar un plato **de fondo** se abre la ventana «¿Deseas agregar una salsa o crema?» (`SaucePicker`):
   se pueden marcar **varias salsas, sin repetir ninguna**, o ninguna. Las salsas son las mismas para
   todos los platos (`src/data/sauces.ts`): ají amarillo, crema de rocoto, mayonesa y ketchup. Cada combinación plato + salsas es una línea del pedido.
 - Agotado (stock 0): etiqueta «Agotado», selección bloqueada, foto **a color** (sin gris).
 - Menú en dos pestañas, «Platos de fondo» y «Entradas» (`category` en `dishes.json`, sin valor = fondo;
-  sección vista en `state.catalogSection`). Las entradas cuentan para el máximo de 5 por pedido.
+  sección vista en `state.catalogSection`).
+- **Entradas gratis y solo con plato de fondo**: una por cada plato de fondo (`needMain` /
+  `entradaLimit` en `addBlockReason`); no cuentan para el máximo de 5 (`mainCount`); al quitar platos
+  de fondo, `trimEntradas` quita las entradas sobrantes. `priceCents: 0` → `priceLabel` muestra «Gratis».
+- Al agregar un plato de fondo (también con «+») se ofrece «¿Deseas tu entrada gratis?» (`EntradaOffer`,
+  estado `entradaOfferFor`): «Sí, agregar entrada» la suma sin salsa; «No, gracias» sigue sin entrada.
+  Solo aparece si queda una entrada disponible. Los conteos dicen «2 platos + 1 entrada» (`orderCountLabel`).
+- **Las entradas no llevan salsa** (no se abre `SaucePicker`) y cada una está **vinculada a su plato de
+  fondo** (`OrderItem.forLineId`): el resumen muestra «Entrada de: Lomo saltado» y la lista la pone debajo
+  de su plato (con sangría y sin selector de cantidad: solo «× N» y el botón eliminar). Desde la pestaña
+  Entradas se asigna al primer plato sin entrada (`freeMainLine`).
+- En el resumen, un plato de fondo sin su entrada muestra «¿Se te olvidó la entrada?» con «Agregar entrada»
+  (con varias entradas abre `EntradaOffer` vía `OFFER_ENTRADA`).
 - Orden dentro de cada pestaña (`catalogOrder`): sugeridos primero, luego alfabético y los agotados al final.
 - Evaluación final: recuadro destacado «¿Tienes alguna sugerencia para nosotros?» (pedido del cliente).
 - **Calentamiento** (retomado el 2026-11-25): pantalla «¿Cómo deseas recibir tu comida?»

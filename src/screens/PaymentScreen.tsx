@@ -8,7 +8,7 @@ import { ScreenTitle } from '../components/ScreenTitle'
 import { brand, notices, timings } from '../config/brand'
 import { formatSoles } from '../data/catalog'
 import { useOrder } from '../features/order/OrderContext'
-import { orderCount, orderTotalCents, pluralPlatos } from '../features/order/orderSelectors'
+import { orderCount, orderTotalCents, orderCountLabel } from '../features/order/orderSelectors'
 import type { PaymentMethod } from '../types'
 
 const METHODS: {
@@ -90,7 +90,7 @@ export function PaymentScreen() {
         subtitle="Pago simulado, sin dinero real."
         aside={
           <p className="flex items-center gap-3 rounded-full bg-mint py-2 pr-6 pl-5 font-display font-extrabold text-brand">
-            <span className="text-[1.05rem]">Total · {pluralPlatos(count)}</span>
+            <span className="text-[1.05rem]">Total · {orderCountLabel(state.items)}</span>
             <span className="text-[1.8rem] leading-none">{formatSoles(total)}</span>
           </p>
         }

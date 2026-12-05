@@ -1,12 +1,27 @@
-import { dishes, findDish } from '../../data/catalog'
+import { categoryOf, dishes, findDish } from '../../data/catalog'
 import { normalizeSauceIds } from '../../data/sauces'
 import type { DishCategory, HeatingChoice, OrderItem, PaymentMethod, PaymentStatus, Screen } from '../../types'
-import { addBlockReason, lineIdOf, type StockMap } from './orderSelectors'
+import {
+  addBlockReason,
+  entradaLineId,
+  freeMainLine,
+  hasEntradaSlot,
+  lineBlockReason,
+  lineIdOf,
+  offerableEntradas,
+  trimEntradas,
+  type StockMap,
+} from './orderSelectors'
 
 export interface OrderState {
   screen: Screen
   /** Sección del menú que se está viendo (se conserva al volver del detalle) */
   catalogSection: DishCategory
+  /**
+   * Línea del plato de fondo recién agregado cuya entrada gratis se está ofreciendo («¿Deseas tu
+   * entrada gratis?»); null = sin oferta abierta
+   */
+  entradaOfferFor: string | null
   /** Plato cuyo detalle se está consultando */
   viewingDishId: string | null
   /** Platos del pedido, en el orden en que se agregaron */
@@ -29,6 +44,7 @@ export const initialStock: StockMap = Object.fromEntries(dishes.map((d) => [d.id
 export const initialState: OrderState = {
   screen: 'welcome',
   catalogSection: 'fondo',
+  entradaOfferFor: null,
   viewingDishId: null,
   items: [],
   heating: null,
@@ -44,11 +60,20 @@ export type OrderAction =
   | { type: 'SHOW_SECTION'; section: DishCategory }
   | { type: 'VIEW_DISH'; dishId: string }
   | { type: 'BACK_TO_CATALOG' }
-  /** Agrega una unidad del plato con las salsas elegidas ([] = sin acompañamiento) */
-  | { type: 'ADD_ITEM'; dishId: string; sauceIds: string[] }
+  /**
+   * Agrega una unidad del plato con las salsas elegidas ([] = sin acompañamiento).
+   * Una entrada ignora las salsas y se asigna a `forLineId` o, sin él, al primer plato de fondo
+   * que aún no tenga la suya.
+   */
+  | { type: 'ADD_ITEM'; dishId: string; sauceIds: string[]; forLineId?: string }
   /** Quita una unidad del plato (de la última línea agregada), usado desde el menú */
   | { type: 'DECREMENT_DISH'; dishId: string }
   | { type: 'INCREMENT_LINE'; lineId: string }
+  /** Respuesta a la oferta de entrada gratis: agrega la entrada elegida (sin salsa) */
+  | { type: 'ACCEPT_ENTRADA'; dishId: string }
+  | { type: 'DECLINE_ENTRADA' }
+  /** «¿Se te olvidó la entrada?» del resumen con varias entradas: abre la ventana para elegir */
+  | { type: 'OFFER_ENTRADA'; lineId: string }
   | { type: 'DECREMENT_LINE'; lineId: string }
   | { type: 'REMOVE_LINE'; lineId: string }
   | { type: 'GO_TO_SUMMARY' }
@@ -76,9 +101,20 @@ export type OrderAction =
 const EDITABLE: Screen[] = ['catalog', 'detail', 'summary']
 
 /** Tras editar el pedido: se limpia el método de pago y un resumen vacío vuelve al menú */
-function withItems(state: OrderState, items: OrderItem[]): OrderState {
+function withItems(state: OrderState, nextItems: OrderItem[]): OrderState {
+  // Sin plato de fondo no hay entrada gratis: se ajustan las entradas sobrantes
+  const items = trimEntradas(nextItems)
   const screen = state.screen === 'summary' && items.length === 0 ? 'catalog' : state.screen
   return { ...state, items, screen, paymentMethod: null }
+}
+
+/** Tras sumar un plato de fondo se ofrece su entrada gratis, si hay alguna disponible */
+function withEntradaOffer(next: OrderState, mainLineId: string): OrderState {
+  const line = next.items.find((i) => i.lineId === mainLineId)
+  const dish = findDish(line?.dishId ?? null)
+  if (!line || !dish || categoryOf(dish) !== 'fondo') return next
+  if (offerableEntradas(next.items, next.stock, mainLineId).length === 0) return next
+  return { ...next, entradaOfferFor: mainLineId }
 }
 
 /**
@@ -106,6 +142,18 @@ export function orderReducer(state: OrderState, action: OrderAction): OrderState
       if (!EDITABLE.includes(state.screen)) return state
       const dish = findDish(action.dishId)
       if (!dish) return state
+      if (categoryOf(dish) === 'entrada') {
+        if (addBlockReason(state.items, state.stock, dish.id)) return state
+        const forLineId = action.forLineId ?? freeMainLine(state.items)
+        if (!forLineId || !hasEntradaSlot(state.items, forLineId)) return state
+        const lineId = entradaLineId(dish.id, forLineId)
+        const exists = state.items.some((i) => i.lineId === lineId)
+        const items = exists
+          ? state.items.map((i) => (i.lineId === lineId ? { ...i, quantity: i.quantity + 1 } : i))
+          : [...state.items, { lineId, dishId: dish.id, sauceIds: [], quantity: 1, forLineId }]
+        const next = withItems(state, items)
+        return state.screen === 'detail' ? { ...next, screen: 'catalog' } : next
+      }
       // Salsas existentes y sin repetir
       const sauceIds = normalizeSauceIds(action.sauceIds)
       if (!sauceIds) return state
@@ -115,18 +163,44 @@ export function orderReducer(state: OrderState, action: OrderAction): OrderState
       const items = exists
         ? state.items.map((i) => (i.lineId === lineId ? { ...i, quantity: i.quantity + 1 } : i))
         : [...state.items, { lineId, dishId: dish.id, sauceIds, quantity: 1 }]
-      const next = withItems(state, items)
+      const next = withEntradaOffer(withItems(state, items), lineId)
       // Desde el detalle se vuelve al menú para poder seguir eligiendo
       return state.screen === 'detail' ? { ...next, screen: 'catalog' } : next
     }
 
+    case 'ACCEPT_ENTRADA': {
+      if (!state.entradaOfferFor) return state
+      const dish = findDish(action.dishId)
+      if (!dish || categoryOf(dish) !== 'entrada') return state
+      // ADD_ITEM repite las guardas (stock, una entrada por plato de fondo)
+      const added = orderReducer(state, {
+        type: 'ADD_ITEM',
+        dishId: dish.id,
+        sauceIds: [],
+        forLineId: state.entradaOfferFor,
+      })
+      return { ...added, entradaOfferFor: null }
+    }
+
+    case 'OFFER_ENTRADA':
+      if (!EDITABLE.includes(state.screen)) return state
+      if (offerableEntradas(state.items, state.stock, action.lineId).length === 0) return state
+      return { ...state, entradaOfferFor: action.lineId }
+
+    case 'DECLINE_ENTRADA':
+      if (!state.entradaOfferFor) return state
+      return { ...state, entradaOfferFor: null }
+
     case 'INCREMENT_LINE': {
       if (!EDITABLE.includes(state.screen)) return state
       const line = state.items.find((i) => i.lineId === action.lineId)
-      if (!line || addBlockReason(state.items, state.stock, line.dishId)) return state
-      return withItems(
-        state,
-        state.items.map((i) => (i.lineId === line.lineId ? { ...i, quantity: i.quantity + 1 } : i)),
+      if (!line || lineBlockReason(state.items, state.stock, line.lineId)) return state
+      return withEntradaOffer(
+        withItems(
+          state,
+          state.items.map((i) => (i.lineId === line.lineId ? { ...i, quantity: i.quantity + 1 } : i)),
+        ),
+        line.lineId,
       )
     }
 

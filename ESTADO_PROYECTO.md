@@ -15,8 +15,15 @@
 - Catálogo de 12 productos en `src/data/dishes.json`, en dos pestañas:
   - **Platos de fondo (11)**: 5 del Word, 3 de ejemplo (tacu tacu, carapulcra, olluquito) y 3 pedidos
     por el cliente (arroz chaufa, pollo a la plancha, tallarines verdes).
-  - **Entradas (1)**: papa rellena (pedido del cliente, 2026-12-04; S/ 7.00 y stock 6 provisionales;
-    foto de Wikimedia Commons). La pestaña elegida se conserva al volver del detalle.
+  - **Entradas (1)**: papa rellena (pedido del cliente, 2026-12-04; stock 6; foto del usuario).
+    **Gratis y solo con plato de fondo**: una por cada plato de fondo, no cuenta para el máximo de 5 y
+    se quita sola si ya no hay platos de fondo suficientes. Al agregar un plato de fondo se ofrece
+    «¿Deseas tu entrada gratis?» (sí la agrega sin salsa; «No, gracias» sigue sin entrada). Los
+    totales dicen «2 platos + 1 entrada». Las entradas no llevan salsa y cada una dice a qué plato
+    acompaña («Entrada de: Lomo saltado»); al quitar ese plato se quita su entrada. En el resumen la entrada
+    va con sangría y sin selector de cantidad, y un plato sin entrada muestra «¿Se te olvidó la entrada?»
+    con «Agregar entrada». La pestaña elegida se conserva al volver
+    del detalle.
   Cada producto tiene `stock` (0 = agotado: tallarines rojos y olluquito).
 - Evaluación: la pregunta de sugerencias va en un recuadro destacado («¿Tienes alguna sugerencia para
   nosotros?», opcional, no se guarda). Verificado con pestañas y evaluación en 1920×1080, 1366×768 y 390×844.
