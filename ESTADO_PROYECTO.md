@@ -12,18 +12,15 @@
   (Bricolage Grotesque + DM Sans vía `@fontsource-variable`).
 - Nueve pantallas: bienvenida, catálogo, detalle, resumen, calentamiento (elección), pago simulado,
   calentando (solo si eligió calentar), entrega simulada, evaluación.
-- Catálogo de 12 productos en `src/data/dishes.json`, en dos pestañas:
+- Catálogo de 13 productos en `src/data/dishes.json`, en dos pestañas:
   - **Platos de fondo (11)**: 5 del Word, 3 de ejemplo (tacu tacu, carapulcra, olluquito) y 3 pedidos
     por el cliente (arroz chaufa, pollo a la plancha, tallarines verdes).
-  - **Entradas (1)**: papa rellena (pedido del cliente, 2026-12-04; stock 6; foto del usuario).
-    **Gratis y solo con plato de fondo**: una por cada plato de fondo, no cuenta para el máximo de 5 y
-    se quita sola si ya no hay platos de fondo suficientes. Al agregar un plato de fondo se ofrece
-    «¿Deseas tu entrada gratis?» (sí la agrega sin salsa; «No, gracias» sigue sin entrada). Los
-    totales dicen «2 platos + 1 entrada». Las entradas no llevan salsa y cada una dice a qué plato
-    acompaña («Entrada de: Lomo saltado»); al quitar ese plato se quita su entrada. En el resumen la entrada
-    va con sangría y sin selector de cantidad, y un plato sin entrada muestra «¿Se te olvidó la entrada?»
-    con «Agregar entrada». La pestaña elegida se conserva al volver
-    del detalle.
+  - **Entradas (2)**: papa rellena (S/ 6.00, stock 6) y causa de pollo (S/ 10.00, stock 5), con fotos
+    del usuario. Sin salsa; máximo propio de 5 por pedido. Cada entrada se vincula a un plato de fondo
+    («Entrada de: Lomo saltado», debajo de su plato, una por unidad; se quita con el plato). Si no hay plato
+    sin entrada, se pide sola. Cada vez que se suma un plato de fondo se sugiere «¿Deseas agregar una
+    entrada?» para ese plato, y en el resumen cada plato sin entrada muestra «¿Se te olvidó la entrada?».
+    Totales: «2 platos + 1 entrada». La pestaña elegida se conserva al volver del detalle.
   Cada producto tiene `stock` (0 = agotado: tallarines rojos y olluquito).
 - Evaluación: la pregunta de sugerencias va en un recuadro destacado («¿Tienes alguna sugerencia para
   nosotros?», opcional, no se guarda). Verificado con pestañas y evaluación en 1920×1080, 1366×768 y 390×844.

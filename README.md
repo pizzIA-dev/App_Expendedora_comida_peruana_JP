@@ -61,7 +61,7 @@ Bienvenida → Catálogo → Detalle → Resumen → Pago simulado → Entrega s
 
 Fotos de olluquito, arroz chaufa, pollo a la plancha y tallarines verdes: Wikimedia Commons
 (Dtarazona, CC BY-SA 3.0 y dominio público; Miguel Alan Córdova Silva, CC BY-SA 4.0; Ovruni,
-CC BY-SA 4.0). Fotos de tacu tacu, carapulcra y papa rellena: proporcionadas por el equipo (origen por confirmar). Fotos de salsas: proporcionadas por el
+CC BY-SA 4.0). Fotos de tacu tacu, carapulcra, papa rellena y causa de pollo: proporcionadas por el equipo (origen por confirmar). Fotos de salsas: proporcionadas por el
 equipo (origen por confirmar). Detalle en `docs/assets.md`.
 
 ## Documentación

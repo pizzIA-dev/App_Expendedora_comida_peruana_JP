@@ -4,7 +4,7 @@ import { AvailabilityBadge } from '../components/AvailabilityBadge'
 import { Button } from '../components/Button'
 import { Sparks } from '../components/ScreenTitle'
 import { notices, packaging } from '../config/brand'
-import { categoryOf, findDish, priceLabel } from '../data/catalog'
+import { findDish, formatSoles } from '../data/catalog'
 import { useOrder } from '../features/order/OrderContext'
 import { quantityOf, stockOf } from '../features/order/orderSelectors'
 import { useAddDish } from '../features/order/useAddDish'
@@ -75,7 +75,7 @@ export function DetailScreen() {
           <div className="flex flex-wrap items-center gap-3">
             <p className="rounded-full bg-mint px-5 py-2 font-display text-[1.9rem] leading-none font-extrabold text-brand">
               <span className="sr-only">Precio: </span>
-              {categoryOf(dish) === 'entrada' ? 'Gratis con tu plato' : priceLabel(dish.priceCents)}
+              {formatSoles(dish.priceCents)}
             </p>
             <AvailabilityBadge stock={stock} />
           </div>

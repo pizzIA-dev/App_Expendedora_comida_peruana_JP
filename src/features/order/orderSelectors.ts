@@ -12,7 +12,7 @@ export interface OrderLine {
   sauces: Sauce[]
   quantity: number
   subtotalCents: number
-  /** Solo entradas: plato de fondo al que acompaña */
+  /** Solo entradas vinculadas: plato de fondo al que acompaña */
   forDish?: Dish
 }
 
@@ -21,9 +21,9 @@ export function lineIdOf(dishId: string, sauceIds: string[]): string {
   return `${dishId}|${sauceIds.join('+') || 'sin'}`
 }
 
-/** Las entradas no llevan salsa: su línea se identifica por el plato de fondo al que acompañan */
-export function entradaLineId(dishId: string, forLineId: string): string {
-  return `${dishId}|para:${forLineId}`
+/** Línea de una entrada: vinculada a un plato de fondo o sola (las entradas no llevan salsa) */
+export function entradaLineId(dishId: string, forLineId?: string): string {
+  return forLineId ? `${dishId}|para:${forLineId}` : `${dishId}|sola`
 }
 
 /** «Ají amarillo, Mayonesa» o «Sin acompañamiento» */
@@ -33,15 +33,12 @@ export function saucesLabel(sauces: Sauce[]): string {
 
 /**
  * Líneas del pedido con precios tomados siempre del catálogo (las salsas no cuestan).
- * Cada entrada aparece justo debajo del plato de fondo al que acompaña.
+ * Cada entrada vinculada aparece justo debajo de su plato de fondo.
  */
 export function orderLines(items: OrderItem[]): OrderLine[] {
-  const mains = items.filter((i) => !i.forLineId)
-  const ordered = [
-    ...mains.flatMap((m) => [m, ...items.filter((i) => i.forLineId === m.lineId)]),
-    // Por seguridad: entradas cuyo plato ya no está (trimEntradas las quita)
-    ...items.filter((i) => i.forLineId && !mains.some((m) => m.lineId === i.forLineId)),
-  ]
+  const ordered = items.flatMap((item) =>
+    item.forLineId ? [] : [item, ...items.filter((i) => i.forLineId === item.lineId)],
+  )
   return ordered.flatMap((item) => {
     const dish = findDish(item.dishId)
     return dish
@@ -83,43 +80,42 @@ export function mainCount(items: OrderItem[]): number {
   return items.reduce((sum, i) => (isEntrada(i.dishId) ? sum : sum + i.quantity), 0)
 }
 
-/** Entradas del pedido (gratis, una por cada plato de fondo) */
+/** Entradas del pedido (tienen su propio máximo) */
 export function entradaCount(items: OrderItem[]): number {
   return items.reduce((sum, i) => (isEntrada(i.dishId) ? sum + i.quantity : sum), 0)
 }
 
-/** Entradas que ya acompañan a una línea de plato de fondo */
+/** Entradas vinculadas a una línea de plato de fondo */
 export function entradasFor(items: OrderItem[], mainLineId: string): number {
   return items.reduce((sum, i) => (i.forLineId === mainLineId ? sum + i.quantity : sum), 0)
 }
 
-/** ¿A esta línea de plato de fondo le falta su entrada gratis? */
+/** ¿Esta línea de plato de fondo admite otra entrada vinculada? (una por unidad del plato) */
 export function hasEntradaSlot(items: OrderItem[], mainLineId: string): boolean {
-  const main = items.find((i) => i.lineId === mainLineId && !i.forLineId)
+  const main = items.find((i) => i.lineId === mainLineId && !isEntrada(i.dishId))
   return !!main && entradasFor(items, mainLineId) < main.quantity
 }
 
-/** Primera línea de plato de fondo que aún no tiene su entrada (para agregar desde la pestaña Entradas) */
+/** Primera línea de plato de fondo sin su entrada (al agregar una entrada desde el menú) */
 export function freeMainLine(items: OrderItem[]): string | null {
-  return items.find((i) => !i.forLineId && !isEntrada(i.dishId) && hasEntradaSlot(items, i.lineId))?.lineId ?? null
+  return items.find((i) => !isEntrada(i.dishId) && hasEntradaSlot(items, i.lineId))?.lineId ?? null
 }
 
 /**
- * Cada plato de fondo da derecho a una entrada: si se quita o se reduce, sus entradas sobrantes
- * se quitan (las últimas agregadas primero).
+ * Las entradas vinculadas siguen a su plato: si el plato se reduce o se quita, sus entradas
+ * sobrantes se quitan. Las entradas pedidas solas no cambian.
  */
 export function trimEntradas(items: OrderItem[]): OrderItem[] {
-  const allowance = new Map(items.filter((i) => !i.forLineId).map((i) => [i.lineId, i.quantity]))
-  const out = [...items]
-  for (let k = 0; k < out.length; k++) {
-    const line = out[k]
-    if (!line.forLineId) continue
-    const left = allowance.get(line.forLineId) ?? 0
-    const keep = Math.min(left, line.quantity)
-    allowance.set(line.forLineId, left - keep)
-    out[k] = { ...line, quantity: keep }
-  }
-  return out.filter((i) => i.quantity > 0)
+  const allowance = new Map(items.filter((i) => !isEntrada(i.dishId)).map((i) => [i.lineId, i.quantity]))
+  return items
+    .map((line) => {
+      if (!line.forLineId) return line
+      const left = allowance.get(line.forLineId) ?? 0
+      const keep = Math.min(left, line.quantity)
+      allowance.set(line.forLineId, left - keep)
+      return { ...line, quantity: keep }
+    })
+    .filter((i) => i.quantity > 0)
 }
 
 /** Unidades de un plato en el pedido, sumando todas sus salsas */
@@ -143,25 +139,19 @@ export function catalogOrder(dishes: Dish[], stock: StockMap): Dish[] {
   return [...dishes].sort((a, b) => rank(a) - rank(b) || byName.compare(a.name, b.name))
 }
 
-export type AddBlock = 'soldOut' | 'stock' | 'order' | 'needMain' | 'entradaLimit' | 'lineEntrada'
+export type AddBlock = 'soldOut' | 'stock' | 'order' | 'entradaOrder' | 'lineEntrada'
 
 /**
  * Por qué no se puede agregar otra unidad de un plato (o null si se puede).
  * La usan el reducer (guarda) y la interfaz (mensaje), así nunca discrepan.
+ * Platos de fondo y entradas tienen cada uno su máximo por pedido.
  */
 export function addBlockReason(items: OrderItem[], stock: StockMap, dishId: string): AddBlock | null {
   const available = stockOf(stock, dishId)
   if (available <= 0) return 'soldOut'
   if (quantityOf(items, dishId) >= available) return 'stock'
-  if (isEntrada(dishId)) {
-    // La entrada es un regalo: solo con plato de fondo y una por cada uno
-    const mains = mainCount(items)
-    if (mains === 0) return 'needMain'
-    if (entradaCount(items) >= mains) return 'entradaLimit'
-    return null
-  }
-  if (mainCount(items) >= limits.maxPerOrder) return 'order'
-  return null
+  if (isEntrada(dishId)) return entradaCount(items) >= limits.maxEntradasPerOrder ? 'entradaOrder' : null
+  return mainCount(items) >= limits.maxPerOrder ? 'order' : null
 }
 
 /** Por qué no se puede sumar una unidad a una línea concreta (el «+» del resumen) */
@@ -173,7 +163,7 @@ export function lineBlockReason(items: OrderItem[], stock: StockMap, lineId: str
   return hasEntradaSlot(items, line.forLineId) ? null : 'lineEntrada'
 }
 
-/** Entradas que se pueden ofrecer para una línea de plato de fondo */
+/** Entradas que se pueden ofrecer para una línea de plato de fondo («¿Deseas agregar una entrada?») */
 export function offerableEntradas(items: OrderItem[], stock: StockMap, mainLineId: string): Dish[] {
   if (!hasEntradaSlot(items, mainLineId)) return []
   return dishes.filter((d) => categoryOf(d) === 'entrada' && addBlockReason(items, stock, d.id) === null)
@@ -182,10 +172,9 @@ export function offerableEntradas(items: OrderItem[], stock: StockMap, mainLineI
 export const blockMessages: Record<AddBlock, string> = {
   soldOut: 'Este plato está agotado.',
   stock: 'Has alcanzado la cantidad disponible de este plato.',
-  order: `Llegaste al máximo de ${limits.maxPerOrder} platos por pedido.`,
-  needMain: 'La entrada es gratis con tu plato de fondo: primero agrega un plato.',
-  entradaLimit: 'Ya tienes una entrada gratis por cada plato de fondo.',
-  lineEntrada: 'Ese plato de fondo ya tiene su entrada gratis.',
+  order: `Llegaste al máximo de ${limits.maxPerOrder} platos de fondo por pedido.`,
+  entradaOrder: `Llegaste al máximo de ${limits.maxEntradasPerOrder} entradas por pedido.`,
+  lineEntrada: 'Ese plato de fondo ya tiene su entrada.',
 }
 
 export function pluralPlatos(count: number): string {
@@ -196,6 +185,8 @@ export function pluralPlatos(count: number): string {
 export function orderCountLabel(items: OrderItem[]): string {
   const mains = mainCount(items)
   const entradas = entradaCount(items)
+  const e = entradas === 1 ? '1 entrada' : `${entradas} entradas`
   if (entradas === 0) return pluralPlatos(mains)
-  return `${pluralPlatos(mains)} + ${entradas === 1 ? '1 entrada' : `${entradas} entradas`}`
+  if (mains === 0) return e
+  return `${pluralPlatos(mains)} + ${e}`
 }

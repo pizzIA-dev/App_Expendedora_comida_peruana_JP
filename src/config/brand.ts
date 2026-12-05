@@ -26,6 +26,8 @@ export const limits = {
    * primera iteración). Cada plato además está limitado por su stock.
    */
   maxPerOrder: 5,
+  /** Entradas como máximo por pedido (se cuentan aparte de los platos de fondo) */
+  maxEntradasPerOrder: 5,
 } as const
 
 /** Textos de la sección «Presentación y conservación» del detalle */

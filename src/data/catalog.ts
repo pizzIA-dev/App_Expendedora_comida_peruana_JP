@@ -17,11 +17,6 @@ export function findDish(id: string | null): Dish | undefined {
   return id ? dishes.find((d) => d.id === id) : undefined
 }
 
-/** Precio para mostrar: «Gratis» si no cuesta (entradas), si no S/ 0.00 */
-export function priceLabel(cents: number): string {
-  return cents === 0 ? 'Gratis' : formatSoles(cents)
-}
-
 /** S/ 16.00 a partir de céntimos */
 export function formatSoles(cents: number): string {
   return `S/ ${(cents / 100).toFixed(2)}`

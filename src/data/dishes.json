@@ -317,10 +317,10 @@
     "name": "Papa rellena",
     "category": "entrada",
     "shortDescription": "Papa frita rellena de carne, con salsa criolla.",
-    "description": "Masa de papa amarilla rellena de carne picada, cebolla, huevo, aceituna y pasas, frita hasta dorar y servida con salsa criolla. Va de regalo: una por cada plato de fondo del pedido.",
+    "description": "Masa de papa amarilla rellena de carne picada, cebolla, huevo, aceituna y pasas, frita hasta dorar y servida con salsa criolla.",
     "image": "/images/papa-rellena.jpg",
     "imageAlt": "Papa rellena dorada con salsa criolla y una crema aparte",
-    "priceCents": 0,
+    "priceCents": 600,
     "stock": 6,
     "isNew": true,
     "portion": "Una unidad (entrada)",
@@ -337,6 +337,36 @@
     ],
     "allergens": [
       "Contiene huevo y gluten (harina)",
+      "Pendiente de revisión"
+    ],
+    "preparation": "Hoy, 7:30 a. m.",
+    "storage": "Refrigerado entre 4 °C y 8 °C",
+    "contentStatus": "provisional"
+  },
+  {
+    "id": "causa-pollo",
+    "name": "Causa de pollo",
+    "category": "entrada",
+    "shortDescription": "Papa amarilla con ají amarillo, rellena de pollo y palta.",
+    "description": "Capas de papa amarilla sazonada con ají amarillo y limón, rellenas de pollo deshilachado con mayonesa y palta. Se decora con huevo duro y aceituna.",
+    "image": "/images/causa-pollo.jpg",
+    "imageAlt": "Causa de pollo en capas con huevo duro, aceituna y palta",
+    "priceCents": 1000,
+    "stock": 5,
+    "isNew": true,
+    "portion": "Porción individual (entrada)",
+    "ingredients": [
+      "Papa amarilla",
+      "ají amarillo",
+      "limón",
+      "pollo",
+      "mayonesa",
+      "palta",
+      "huevo",
+      "aceituna"
+    ],
+    "allergens": [
+      "Contiene huevo (mayonesa y huevo duro)",
       "Pendiente de revisión"
     ],
     "preparation": "Hoy, 7:30 a. m.",

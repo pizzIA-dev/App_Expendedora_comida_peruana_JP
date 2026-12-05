@@ -42,18 +42,16 @@ npm run build      # typecheck + build de producción en dist/
 - Agotado (stock 0): etiqueta «Agotado», selección bloqueada, foto **a color** (sin gris).
 - Menú en dos pestañas, «Platos de fondo» y «Entradas» (`category` en `dishes.json`, sin valor = fondo;
   sección vista en `state.catalogSection`).
-- **Entradas gratis y solo con plato de fondo**: una por cada plato de fondo (`needMain` /
-  `entradaLimit` en `addBlockReason`); no cuentan para el máximo de 5 (`mainCount`); al quitar platos
-  de fondo, `trimEntradas` quita las entradas sobrantes. `priceCents: 0` → `priceLabel` muestra «Gratis».
-- Al agregar un plato de fondo (también con «+») se ofrece «¿Deseas tu entrada gratis?» (`EntradaOffer`,
-  estado `entradaOfferFor`): «Sí, agregar entrada» la suma sin salsa; «No, gracias» sigue sin entrada.
-  Solo aparece si queda una entrada disponible. Los conteos dicen «2 platos + 1 entrada» (`orderCountLabel`).
-- **Las entradas no llevan salsa** (no se abre `SaucePicker`) y cada una está **vinculada a su plato de
-  fondo** (`OrderItem.forLineId`): el resumen muestra «Entrada de: Lomo saltado» y la lista la pone debajo
-  de su plato (con sangría y sin selector de cantidad: solo «× N» y el botón eliminar). Desde la pestaña
-  Entradas se asigna al primer plato sin entrada (`freeMainLine`).
-- En el resumen, un plato de fondo sin su entrada muestra «¿Se te olvidó la entrada?» con «Agregar entrada»
-  (con varias entradas abre `EntradaOffer` vía `OFFER_ENTRADA`).
+- **Entradas con precio** (papa rellena S/ 6.00, causa de pollo S/ 10.00), sin salsa (no se abre
+  `SaucePicker`). Máximo por pedido: 5 platos de fondo (`maxPerOrder`) y 5 entradas (`maxEntradasPerOrder`).
+- **Cada entrada se vincula a un plato de fondo** (`OrderItem.forLineId`, como máximo una por unidad del
+  plato): el resumen la pone debajo con sangría, «Entrada de: Lomo saltado» y «× N» sin selector; si el plato
+  se reduce o se quita, su entrada se quita (`trimEntradas`). Desde la pestaña Entradas se vincula al primer
+  plato sin entrada (`freeMainLine`); si no hay ninguno, queda **sola** («Entrada», con selector).
+- **La sugerencia va por plato**: cada vez que se suma un plato de fondo sin su entrada (también con «+»)
+  se abre «¿Deseas agregar una entrada? Acompaña tu …» (`EntradaOffer`, `entradaOffer.mainLineId`); se
+  elige una (con precio) o «No, gracias». En el resumen, cada plato sin su entrada muestra «¿Se te olvidó
+  la entrada?» con «Agregar entrada» (`OFFER_ENTRADA` con su `lineId`). Conteos: «2 platos + 1 entrada».
 - Orden dentro de cada pestaña (`catalogOrder`): sugeridos primero, luego alfabético y los agotados al final.
 - Evaluación final: recuadro destacado «¿Tienes alguna sugerencia para nosotros?» (pedido del cliente).
 - **Calentamiento** (retomado el 2026-11-25): pantalla «¿Cómo deseas recibir tu comida?»

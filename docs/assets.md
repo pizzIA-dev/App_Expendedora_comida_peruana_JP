@@ -15,6 +15,7 @@
 | `arroz-chaufa.jpg` | Wikimedia Commons, «Arroz chaufa simple.JPG» — Dtarazona, dominio público | Versión de 1200 px |
 | `pollo-plancha.jpg` | Wikimedia Commons, «Pollo a la Plancha.jpg» — Ovruni, CC BY-SA 4.0 | Versión de 1200 px |
 | `papa-rellena.jpg` | Proporcionada por el usuario (2026-12-04) | Origen y licencia **no verificados**; 399×501 px; trae el logo «Plaza Mayor» arriba a la izquierda (queda fuera del recorte de la tarjeta, se ve en el detalle) |
+| `causa-pollo.jpg` | Proporcionada por el usuario (2026-12-04) | Origen y licencia **no verificados**; 678×452 px; trae una firma de marca en la esquina inferior derecha |
 | `tallarines-verdes.jpg` | Wikimedia Commons, «Milanesa de res y tallarines al pesto 14062011.jpg» — Dtarazona, CC BY-SA 3.0 | **Referencial**: muestra filete apanado, no pollo; no hay foto libre de tallarines verdes con pollo |
 
 ## Salsas (`public/images/salsas/`)
